@@ -1,11 +1,12 @@
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
+from settings_engine import generate_settings
 
 app = FastAPI(
     title="Gaming Settings AI",
     description="PUBG Mobile and Free Fire Settings Platform",
-    version="1.0.0"
+    version="1.1.0"
 )
 
 
@@ -31,25 +32,18 @@ def health():
 
 
 @app.post("/api/settings")
-def generate_settings(request: SettingsRequest):
-    game = request.game.strip()
-    phone = request.phone_model.strip()
+def get_settings(request: SettingsRequest):
 
-    supported_games = ["PUBG Mobile", "Free Fire"]
+    try:
+        result = generate_settings(
+            game=request.game.strip(),
+            phone_model=request.phone_model
+        )
 
-    if game not in supported_games:
-        return {
-            "error": "Unsupported game"
-        }
+        return result
 
-    if not phone:
-        return {
-            "error": "Phone model is required"
-        }
-
-    return {
-        "game": game,
-        "phone_model": phone,
-        "status": "device_received",
-        "message": "Phone information received. Sensitivity calculation engine is not implemented yet."
-    }
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )

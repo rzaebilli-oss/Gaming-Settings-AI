@@ -1,6 +1,6 @@
 
 from typing import Dict, Any
-
+from device_database import get_device
 
 GAME_PROFILES = {
     "PUBG Mobile": {
@@ -24,7 +24,6 @@ GAME_PROFILES = {
         },
         "dpi": 450
     },
-
     "Free Fire": {
         "near": {
             "general": 190,
@@ -51,7 +50,8 @@ GAME_PROFILES = {
 
 def generate_settings(
     game: str,
-    phone_model: str
+    phone_model: str,
+    brand: str = None
 ) -> Dict[str, Any]:
 
     if game not in GAME_PROFILES:
@@ -62,21 +62,26 @@ def generate_settings(
 
     profile = GAME_PROFILES[game]
 
+    device = None
+
+    if brand:
+        device = get_device(brand, phone_model)
+
     return {
         "game": game,
-        "phone_model": phone_model.strip(),
-
+        "brand": brand,
+        "phone_model": phone_model,
+        "device_found": device is not None,
+        "device_info": device,
         "sensitivity": {
             "near": profile["near"],
             "medium": profile["medium"],
             "far": profile["far"]
         },
-
         "dpi": profile["dpi"],
-
         "status": "initial_preset",
         "note": (
             "Starting preset only. "
-            "Not yet calibrated for this phone model."
+            "Not calibrated for this specific device."
         )
     }
